@@ -74,14 +74,15 @@
   </main>
 
   <script>
-    // LOINC codes for the only observations this app requests.
+    // LOINC codes for the only observations this app requests. Blood pressure
+    // and LDL each have two, because most sandbox patients use the second one.
     var CODES = {
-      height: "8302-2",
-      bloodPressure: "85354-9",
-      systolic: "8480-6",
-      diastolic: "8462-4",
-      hdl: "2085-9",
-      ldl: "13457-7"
+      height: ["8302-2"],
+      bloodPressure: ["85354-9", "55284-4"],
+      systolic: ["8480-6"],
+      diastolic: ["8462-4"],
+      hdl: ["2085-9"],
+      ldl: ["13457-7", "18262-6"]
     };
 
     // Read the query string now: ready() removes the sign-in values from the URL.
@@ -137,8 +138,8 @@
     function loadResults(client) {
       show("results-section");
       show("results-loading");
-      var codes = Object.keys(CODES).map(function (key) {
-        return "http://loinc.org|" + CODES[key];
+      var codes = Object.values(CODES).flat().map(function (code) {
+        return "http://loinc.org|" + code;
       });
       var query = new URLSearchParams({
         patient: client.patient.id,
@@ -208,10 +209,10 @@
     }
 
     // Requests: nothing.
-    // Reads: valueQuantity from the most recent Observation with this code.
+    // Reads: valueQuantity from the most recent Observation with any of these codes.
     // You should see: for example "170.2 cm", or "Not recorded".
-    function singleResult(observations, code) {
-      var latest = newestFirst(observations, code)[0];
+    function singleResult(observations, codes) {
+      var latest = newestFirst(observations, codes)[0];
       return {
         text: latest ? formatQuantity(latest.valueQuantity, 1) : "",
         date: latest ? resultDate(latest) : ""
@@ -249,10 +250,10 @@
     }
 
     // Requests: nothing.
-    // Reads: the valueQuantity of the component with this code.
+    // Reads: the valueQuantity of the component with any of these codes.
     // You should see: nothing directly; it supplies one half of blood pressure.
-    function componentQuantity(panel, code) {
-      var match = (panel.component || []).filter(function (item) { return hasCode(item, code); })[0];
+    function componentQuantity(panel, codes) {
+      var match = (panel.component || []).filter(function (item) { return hasCode(item, codes); })[0];
       return match && match.valueQuantity;
     }
 
@@ -297,17 +298,17 @@
     // Requests: nothing.
     // Reads: code.coding, which is a list, so every entry is checked.
     // You should see: nothing directly; it matches a result to its row.
-    function hasCode(item, code) {
+    function hasCode(item, codes) {
       return ((item.code && item.code.coding) || []).some(function (coding) {
-        return coding.system === "http://loinc.org" && coding.code === code;
+        return coding.system === "http://loinc.org" && codes.includes(coding.code);
       });
     }
 
     // Requests: nothing.
     // Reads: the code and date of each Observation.
     // You should see: nothing directly; it puts the most recent result first.
-    function newestFirst(observations, code) {
-      return observations.filter(function (item) { return hasCode(item, code); }).sort(compareNewest);
+    function newestFirst(observations, codes) {
+      return observations.filter(function (item) { return hasCode(item, codes); }).sort(compareNewest);
     }
 
     // Requests: nothing.
