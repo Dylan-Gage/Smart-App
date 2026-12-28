@@ -2,14 +2,14 @@
 
 A SMART on FHIR app that helps nurses compare a patient's latest vitals with earlier ones, next to the patient's current conditions. It runs as static files on GitHub Pages and reads from the SMART Health IT R4 sandbox, which holds **synthetic patients only**.
 
-- **App:** https://dylan-gage.github.io/Smart-App/launch.html
-- **Repository:** https://github.com/Dylan-Gage/Smart-App
+- **App:** https://dylan-gage.github.io/Vital-Essentials/launch.html
+- **Repository:** https://github.com/Dylan-Gage/Vital-Essentials
 
 ## Launch instructions
 
 | Item | Value |
 | --- | --- |
-| First URL to open | `https://dylan-gage.github.io/Smart-App/launch.html` |
+| First URL to open | `https://dylan-gage.github.io/Vital-Essentials/launch.html` |
 | Sandbox | SMART Health IT R4 sandbox (`launch.smarthealthit.org`) |
 | Launch mode | Provider standalone launch |
 | Settings to enter | None. They are already in `launch.html`. |
@@ -73,7 +73,7 @@ Library: [`fhirclient.js` 3.0.1](https://docs.smarthealthit.org/client-js/), loa
 | FHIR server base URL (`iss`) | `sandboxIss` in `launch.html`. The library reads `{iss}/.well-known/smart-configuration` to find the authorization and token addresses. |
 | Client ID | `vital_essentials`, a public name for this app. It is not a client secret, which would prove the app's identity, or an access token, which is temporary permission to read data. This is a public client and has no secret. |
 | Scopes | See the next table. |
-| Redirect URI | `index.html`, which the library expands to `https://dylan-gage.github.io/Smart-App/index.html`. The browser returns here with the authorization code. A production server requires this to match the registered address, so that codes are not sent to another site. This sandbox does not need registration. |
+| Redirect URI | `index.html`, which the library expands to `https://dylan-gage.github.io/Vital-Essentials/index.html`. The browser returns here with the authorization code. A production server requires this to match the registered address, so that codes are not sent to another site. This sandbox does not need registration. |
 | Starting authorization | `launch.html` calls `FHIR.oauth2.authorize()`. The library finds the server's addresses, creates a `state` value and PKCE codes, and redirects the browser to sign in. |
 | Completing authorization | `index.html` calls `FHIR.oauth2.ready()`. The library checks `state`, trades the authorization code for an access token, and returns a `client`. |
 
